@@ -1,7 +1,7 @@
 // Primero intenta la red (para recibir siempre la última versión); sin internet usa la copia guardada.
 // Solo hay UNA copia guardada (la de esta versión): al activarse se borran las de versiones anteriores,
 // porque sin internet el navegador devolvería la copia más antigua que encuentre.
-const C='peques-v157';
+const C='peques-v158';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(r.ok)return c.put(f,r)}).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
