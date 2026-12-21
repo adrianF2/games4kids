@@ -4538,7 +4538,7 @@ function colorPage(idx,resume){const t=L(),pg=CP[idx];qCtx=null;qAns=false;
    <div class="artbar"><span class="grp szg" ${colTool==='fill'?'hidden':''}>${SIZES.map((z,i)=>`<button class="tool sz${i===colSize?' on':''}" data-s="${i}" aria-label="${i+1}"><i style="width:${8+i*7}px;height:${8+i*7}px"></i></button>`).join('')}</span>
     <span class="grp"><button class="tool${colTool==='eraser'?' on':''}" data-t="eraser" aria-label="🧽">🧽</button><button class="tool wide" id="cUndo">${t.undo}</button>${sayMode2?`<button class="tool" id="cHear" aria-label="${t.hear}">🔊</button>`:''}<button class="tool wide go" id="cDone">${t.colDone}</button></span></div>
    </div><div class="artwrap"><div class="cpbox"><canvas class="cpcol" width="${CPR}" height="${CPR}"></canvas><canvas class="cplines" width="${CPR}" height="${CPR}"></canvas></div></div></div><p class="msg" aria-live="polite"></p>`;
-  const box=stage.querySelector('.cpbox'),cv=stage.querySelector('.cpcol'),lc=stage.querySelector('.cplines'),x=cv.getContext('2d'),msg=stage.querySelector('.msg'),wrap=stage.querySelector('.artwrap');
+  const box=stage.querySelector('.cpbox'),cv=stage.querySelector('.cpcol'),lc=stage.querySelector('.cplines'),x=cv.getContext('2d',{willReadFrequently:true}),msg=stage.querySelector('.msg'),wrap=stage.querySelector('.artwrap');
   x.drawImage(s.col,0,0);const lx=lc.getContext('2d');lx.drawImage(m.lines,0,0);
   if(numMode){lx.font='800 46px "Baloo 2",sans-serif';lx.textAlign='center';lx.textBaseline='middle';lx.lineWidth=9;lx.strokeStyle='#FFFFFF';lx.fillStyle='#1F2A44';
     pg.hints.forEach(h=>{const n=s.numCols.indexOf(h[2])+1;lx.strokeText(n,h[0]*2,h[1]*2);lx.fillText(n,h[0]*2,h[1]*2)})}
@@ -4557,12 +4557,13 @@ function colorPage(idx,resume){const t=L(),pg=CP[idx];qCtx=null;qAns=false;
   stage.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{colReal=b.dataset.pm==='real';try{localStorage.setItem('peques-colpaint',colReal?'real':'magic')}catch(e){}stage.querySelectorAll('[data-pm]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.pm==='real')===colReal))});
   stage.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{colSize=+b.dataset.s;sel('data-s',colSize)});
   const snap=()=>{s.undo.push(x.getImageData(0,0,CPR,CPR));if(s.undo.length>12)s.undo.shift()};
-  const commit=()=>{s.col.getContext('2d').clearRect(0,0,CPR,CPR);s.col.getContext('2d').drawImage(cv,0,0)};
+  let pixV=0,pixD=null,pixAt=-1;const pix=()=>{if(pixAt!==pixV){pixD=x.getImageData(0,0,CPR,CPR).data;pixAt=pixV}return pixD};
+  const commit=()=>{pixV++;const cc=s.col.getContext('2d',{willReadFrequently:true});cc.clearRect(0,0,CPR,CPR);cc.drawImage(cv,0,0)};
   document.getElementById('cUndo').onclick=()=>{const d=s.undo.pop();if(d){x.putImageData(d,0,0);commit()}};
   document.getElementById('cBack').onclick=()=>{colState=null;colorPicker()};
   document.getElementById('cDone').onclick=()=>finish();
   // ¿Cuánto de la zona L está pintado con el color pedido? Vale cualquier tono de su familia (azul oscuro o claro, verde oscuro o claro, café o beige)
-  const cover=(L,key)=>{const d=x.getImageData(0,0,CPR,CPR).data,rgbs=(COL_FAM[key]||[key]).map(k=>hexRGB(PCOL[k]));let tot=0,hit=0,other=0;
+  const cover=(L,key)=>{const d=pix(),rgbs=(COL_FAM[key]||[key]).map(k=>hexRGB(PCOL[k]));let tot=0,hit=0,other=0;
     for(let i=m.start[L];i<m.start[L+1];i++){const p=m.list[i];if(m.lab[p]<0)continue;tot++;const o=p*4;if(d[o+3]<200)continue;
       if(rgbs.some(([r,g,b])=>Math.abs(d[o]-r)<14&&Math.abs(d[o+1]-g)<14&&Math.abs(d[o+2]-b)<14))hit++;else other++}
     return {hit:hit/tot,other:other/tot}};
@@ -4586,17 +4587,21 @@ function colorPage(idx,resume){const t=L(),pg=CP[idx];qCtx=null;qAns=false;
         if(c.hit>=0.6){s.okH.add(i);answer(true,i);score++;setScore()}
         else if(c.other>=0.5){answer(false,i);const n=s.numCols.indexOf(h[2])+1,w=t.colNumWrong(n);msg.textContent=w;say(w)}}
       if(s.okH.size===pg.hints.length)finish()}};
-  const fillAt=(L,hex)=>{const id=x.getImageData(0,0,CPR,CPR),d=id.data;const er=hex===null,[r,g,b]=er?[0,0,0]:hexRGB(hex);
+  const fillAt=(L,hex)=>{const last=s.undo[s.undo.length-1],id=last?new ImageData(new Uint8ClampedArray(last.data),CPR,CPR):x.getImageData(0,0,CPR,CPR),d=id.data;const er=hex===null,[r,g,b]=er?[0,0,0]:hexRGB(hex);
     for(let i=m.start[L];i<m.start[L+1];i++){const o=m.list[i]*4;if(er){d[o+3]=0}else{d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}}x.putImageData(id,0,0)};
-  const maskOf=L=>{if(s.masks.has(L))return s.masks.get(L);const c=document.createElement('canvas');c.width=c.height=CPR;const cx=c.getContext('2d'),id=cx.createImageData(CPR,CPR);
-    for(let i=m.start[L];i<m.start[L+1];i++)id.data[m.list[i]*4+3]=255;cx.putImageData(id,0,0);s.masks.set(L,c);return c};
-  const scratch=document.createElement('canvas');scratch.width=scratch.height=CPR;const sx=scratch.getContext('2d');
+  const maskOf=L=>{if(s.masks.has(L)){const k=s.masks.get(L);s.masks.delete(L);s.masks.set(L,k);return k}
+    let x0=CPR,y0=CPR,x1=-1,y1=-1;for(let i=m.start[L];i<m.start[L+1];i++){const p=m.list[i],px=p%CPR,py=(p-px)/CPR;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+    if(x1<0){x0=y0=0;x1=y1=0}const w=x1-x0+1,h=y1-y0+1,c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d',{willReadFrequently:true}),id=cx.createImageData(w,h);
+    for(let i=m.start[L];i<m.start[L+1];i++){const p=m.list[i],px=p%CPR,py=(p-px)/CPR;id.data[((py-y0)*w+(px-x0))*4+3]=255}cx.putImageData(id,0,0);
+    const k={c,ox:x0,oy:y0,w,h};s.masks.set(L,k);while(s.masks.size>10)s.masks.delete(s.masks.keys().next().value);return k};
+  const scratch=document.createElement('canvas');scratch.width=scratch.height=CPR;const sx=scratch.getContext('2d',{willReadFrequently:true});
   let cur=null,penSeen=false;
   const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*CPR/r.width,(e.clientY-r.top)*CPR/r.height]};
   const wid=e=>SIZES[colSize]*(colTool==='eraser'?1.6:1)*1.4*(e.pointerType==='pen'?0.5+(e.pressure||0.5):1);
-  const seg=(x0,y0,x1,y1,w)=>{const pad=w+2,bx=Math.max(0,Math.floor(Math.min(x0,x1)-pad)),by=Math.max(0,Math.floor(Math.min(y0,y1)-pad)),bw=Math.min(CPR,Math.ceil(Math.max(x0,x1)+pad))-bx,bh=Math.min(CPR,Math.ceil(Math.max(y0,y1)+pad))-by;if(bw<=0||bh<=0)return;
-    sx.clearRect(bx,by,bw,bh);sx.globalCompositeOperation='source-over';sx.strokeStyle=sx.fillStyle=cur.er?'#000':cur.hex;sx.lineCap='round';sx.lineWidth=w;sx.beginPath();sx.moveTo(x0,y0);sx.lineTo(x1+0.01,y1);sx.stroke();
-    if(cur.mask){sx.globalCompositeOperation='destination-in';sx.drawImage(cur.mask,bx,by,bw,bh,bx,by,bw,bh);sx.globalCompositeOperation='source-over'}
+  const seg=(x0,y0,x1,y1,w)=>{const pad=w+2,mk=cur.mask;let bx=Math.max(0,Math.floor(Math.min(x0,x1)-pad)),by=Math.max(0,Math.floor(Math.min(y0,y1)-pad)),bx2=Math.min(CPR,Math.ceil(Math.max(x0,x1)+pad)),by2=Math.min(CPR,Math.ceil(Math.max(y0,y1)+pad));
+    if(mk){bx=Math.max(bx,mk.ox);by=Math.max(by,mk.oy);bx2=Math.min(bx2,mk.ox+mk.w);by2=Math.min(by2,mk.oy+mk.h)}const bw=bx2-bx,bh=by2-by;if(bw<=0||bh<=0)return;const bb=cur.bb||(cur.bb=[bx,by,bx2,by2]);if(bx<bb[0])bb[0]=bx;if(by<bb[1])bb[1]=by;if(bx2>bb[2])bb[2]=bx2;if(by2>bb[3])bb[3]=by2;
+    sx.clearRect(bx,by,bw,bh);sx.save();sx.beginPath();sx.rect(bx,by,bw,bh);sx.clip();sx.globalCompositeOperation='source-over';sx.strokeStyle=sx.fillStyle=cur.er?'#000':cur.hex;sx.lineCap='round';sx.lineWidth=w;sx.beginPath();sx.moveTo(x0,y0);sx.lineTo(x1+0.01,y1);sx.stroke();
+    if(mk){sx.globalCompositeOperation='destination-in';sx.drawImage(mk.c,bx-mk.ox,by-mk.oy,bw,bh,bx,by,bw,bh)}sx.restore();
     x.save();x.globalCompositeOperation=cur.er?'destination-out':'source-over';x.drawImage(scratch,bx,by,bw,bh,bx,by,bw,bh);x.restore()};
   cv.addEventListener('pointerdown',e=>{if(s.finished)return;if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;if(cur)return;
     e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const [px,py]=pos(e),L=cpLabelAt(m,px,py);if(L<0)return;msg.textContent='';
@@ -4610,12 +4615,13 @@ function colorPage(idx,resume){const t=L(),pg=CP[idx];qCtx=null;qAns=false;
     for(const ev of (evs.length?evs:[e])){const [px,py]=pos(ev),w=wid(ev);
       if(cur.pending){const lb=m.lab[Math.min(CPR-1,Math.max(0,Math.round(py)))*CPR+Math.min(CPR-1,Math.max(0,Math.round(px)))];if(lb<0)continue;cur.pending=false;cur.L=lb;cur.mask=maskOf(lb);cur.x=px;cur.y=py;cur.w=w;seg(px,py,px,py,w);continue}
       if(Math.hypot(px-cur.x,py-cur.y)<1.5)continue;seg(cur.x,cur.y,px,py,(cur.w+w)/2);cur.x=px;cur.y=py;cur.w=w}});
-  const end=e=>{if(!cur||e.pointerId!==cur.id)return;const L=cur.L,real=cur.real;cur=null;
+  const end=e=>{if(!cur||e.pointerId!==cur.id)return;const L=cur.L,real=cur.real,bb=cur.bb;cur=null;
     let touched=new Set([L]);
     // lápiz normal: comparar con antes del trazo. La zona «buena» es la que más pintura recibió;
     // pintar encima de las líneas o de detalles pequeños (ojos, botones, una boca…) no cuenta como salirse
-    if(real&&s.undo.length){const a=s.undo[s.undo.length-1].data,b=x.getImageData(0,0,CPR,CPR).data;let inP=0,outP=0;const cnt=new Map();
-      for(let p=0,o=0;p<CPR*CPR;p++,o+=4){if(a[o]!==b[o]||a[o+1]!==b[o+1]||a[o+2]!==b[o+2]||a[o+3]!==b[o+3]){const ow=m.own[p];if(m.lab[p]<0||ow<0){inP++;continue}cnt.set(ow,(cnt.get(ow)||0)+1)}}
+    // solo se mira el rectángulo que tocó el trazo (antes se recorría la hoja entera en cada trazo)
+    if(real&&s.undo.length&&bb){const a=s.undo[s.undo.length-1].data,W=bb[2]-bb[0],b=x.getImageData(bb[0],bb[1],W,bb[3]-bb[1]).data;let inP=0,outP=0;const cnt=new Map();
+      for(let yy=bb[1],q=0;yy<bb[3];yy++)for(let xx=bb[0];xx<bb[2];xx++,q+=4){const p=yy*CPR+xx,o=p*4;if(a[o]!==b[q]||a[o+1]!==b[q+1]||a[o+2]!==b[q+2]||a[o+3]!==b[q+3]){const ow=m.own[p];if(m.lab[p]<0||ow<0){inP++;continue}cnt.set(ow,(cnt.get(ow)||0)+1)}}
       let dom=L,best=-1;for(const [k,v] of cnt)if(v>best){best=v;dom=k}touched.add(dom);
       for(const [k,v] of cnt){if(k===dom||m.size[k]<2500)inP+=v;else{outP+=v;touched.add(k)}}
       s.inPx+=inP;s.outPx+=outP;
@@ -5516,7 +5522,7 @@ const BK_T={
    ask:d=>`Cela remplace tout le contenu de cette tablette par la sauvegarde du ${d}. Vous êtes sûr ?`,yes:'Oui, restaurer',has:'Contenu :',now:'Actuellement sur cette tablette :',ver:'Version de l’app',sum:x=>`${x.min} min de jeu · ${bkPl(x.days,'jour','jours')} de jeu · ${bkPl(x.sess,'session','sessions')} · ${bkPl(x.ans,'réponse','réponses')} · ${bkPl(x.scr,'jour','jours')} de temps d’écran · ${x.trk} nombres/lettres suivis · ${bkPl(x.gal,'dessin','dessins')}`,vOk:x=>`✅ Sauvegarde restaurée et vérifiée : ${x}.`,vBad:(e,g)=>`⚠️ La sauvegarde n’a pas été restaurée entièrement. Le fichier contenait : ${e}. Il y a maintenant : ${g}. Réessayez avec l’app ouverte une seule fois.`,file:f=>`Fichier : ${f}`,no:'Annuler',done:'✅ Sauvegarde restaurée. Rechargement…',last:d=>`Dernière sauvegarde : ${d}`,never:'Aucune sauvegarde enregistrée pour l’instant.',busy:'Un instant…'}};
 const bkPl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const BK_SKIP=new Set(['peques-guest','peques-guestlv','peques-gen','peques-bkcheck','peques-bkres','peques-sync','peques-devid','peques-sync-final']);
-const APP_VER=170; // se sube junto con la caché de sw.js
+const APP_VER=171; // se sube junto con la caché de sw.js
 const bkKeys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('peques-')&&!BK_SKIP.has(k))o.push(k)}return o};
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const dataToBlob=async d=>(await fetch(d)).blob();
@@ -9932,7 +9938,7 @@ function updBar(){const t=L(),bb=document.getElementById('backBtn'),gt=document.
   else gt.innerHTML='';
   h.textContent=view==='home'?t.hello(childName):''}
 // sale del juego: se detiene (ningún juego sigue con la voz ni con sus tiempos) y queda la actividad vacía
-function leaveGame(){stopSpeech();try{blStopMusic();blRun++}catch(e){}try{znRun++}catch(e){}try{dfRun++;sdRun++;pzRun++;ckRun++;trRun++;tiRun++;document.querySelectorAll('.trflyw').forEach(x=>x.remove());if(ckG&&ckG.tmr)clearInterval(ckG.tmr);document.querySelectorAll('.ckbook,.ckfly').forEach(x=>x.remove());document.getElementById('stage').classList.remove('ckcooking');if(pzRO)pzRO.disconnect();document.querySelectorAll('.pzbig').forEach(x=>x.remove())}catch(e){}try{lxRun++;const o=document.getElementById('lxtable');if(o)o.remove()}catch(e){}document.querySelectorAll('.albopen').forEach(x=>x.remove());albBusy=false;try{clearTimeout(mcTimer)}catch(e){}if(current!=='inicio'){current='inicio';games.inicio();noteKey()}}
+function leaveGame(){stopSpeech();try{blStopMusic();blRun++}catch(e){}try{znRun++}catch(e){}try{dfRun++;sdRun++;pzRun++;ckRun++;trRun++;tiRun++;if(colState&&colState.masks)colState.masks.clear();document.querySelectorAll('.trflyw').forEach(x=>x.remove());if(ckG&&ckG.tmr)clearInterval(ckG.tmr);document.querySelectorAll('.ckbook,.ckfly').forEach(x=>x.remove());document.getElementById('stage').classList.remove('ckcooking');if(pzRO)pzRO.disconnect();document.querySelectorAll('.pzbig').forEach(x=>x.remove())}catch(e){}try{lxRun++;const o=document.getElementById('lxtable');if(o)o.remove()}catch(e){}document.querySelectorAll('.albopen').forEach(x=>x.remove());albBusy=false;try{clearTimeout(mcTimer)}catch(e){}if(current!=='inicio'){current='inicio';games.inicio();noteKey()}}
 function goHome(){leaveGame();setView('home');renderMenu();renderRecent();albHomeNews()}
 function goGroup(c){leaveGame();curCat=c;try{localStorage.setItem('peques-cat',c)}catch(e){}setView('group');renderMenu()}
 function renderRecent(){const box=document.getElementById('recent');if(!box)return;const ids=recent.filter(id=>games[id]&&id!=='inicio'&&allowed(id)).slice(0,4);
