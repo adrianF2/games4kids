@@ -1054,14 +1054,15 @@ canvas.pzp.fade{opacity:0;transition:opacity 1.2s ease .4s}
 .ckcf h3{margin:0 0 6px;font:800 1.2rem "Grandstander","Baloo 2",sans-serif;text-align:center}
 .ckrec{display:flex;flex-direction:column;gap:4px}.ckr{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:14px;transition:background .3s}.ckr img{width:40px;height:40px}.ckr b{font:800 1.4rem "Grandstander","Baloo 2",sans-serif;min-width:40px}.ckdots{display:flex;gap:3px;flex-wrap:wrap;max-width:70px}.ckdots i{width:12px;height:12px;border-radius:50%;background:#E6DCC8;transition:background .3s,transform .3s}.ckdots i.on{background:#3BB273;transform:scale(1.15)}.ckr.ok{background:#E3F6E8}.ckr.ok b::after{content:' ✓';color:#3BB273}.ckr.ckhl{background:#FFE3D1;animation:dfwig .8s 3}
 .ckstage{display:grid;place-items:center;min-height:0;background:radial-gradient(ellipse at 50% 75%,#FFF6E8 0,#FCE8CF 55%,#F3D3AC 100%);border-radius:26px;box-shadow:inset 0 -10px 0 rgba(160,110,60,.12);overflow:hidden;position:relative}
-.ckplate{width:100%;height:100%;max-height:100%;overflow:visible}.ckstage .ckplate{max-width:580px}
+.ckplate{width:100%;height:100%;max-height:100%;overflow:visible}.ckstage .ckplate{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);max-width:none}
 .ckit{cursor:pointer}.ckit.pop image{animation:ckpop .45s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}@keyframes ckpop{0%{transform:scale(.4)}100%{transform:scale(1)}}
-.ckside{display:flex;flex-direction:column;gap:10px;min-height:0}
+.ckside{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}.ckside .ckpantry{flex:0 1 auto;min-height:0;overflow:auto}
 .ckpantry{display:grid;grid-template-columns:repeat(var(--pc,3),1fr);gap:8px;background:linear-gradient(#C98B57,#B47344);padding:10px;border-radius:20px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
 @media (orientation:portrait){.ckpantry{grid-template-columns:repeat(7,1fr)}}
 .ckp{background:#FFF8EE;border:0;border-radius:16px;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .12s;padding:0}.ckp:active{transform:scale(.92)}.ckp img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.15))}
 .ckp.ckno{animation:lxshake .25s linear 2}
-.ckbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.ckmsg{min-height:1.4em;margin:0;text-align:center}
+.ckbtns{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center}.ckbtns .btn{padding:8px 14px;min-height:48px;white-space:nowrap}
+.ckstagew{position:relative;min-height:0;display:grid}.ckstagew .ckstage{min-height:0}.ckmsg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;text-align:center;background:rgba(34,48,79,.88);color:#fff;border-radius:999px;padding:6px 18px;font-weight:800;max-width:92%;pointer-events:none;z-index:3}.ckmsg:empty{display:none}
 .ckfly{position:fixed;left:0;top:0;width:56px;height:56px;z-index:70;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
 .cksteam path{animation:cksteam 2.2s ease-in-out infinite;stroke-dasharray:6 10}.cksteam path:nth-child(2){animation-delay:-.7s}.cksteam path:nth-child(3){animation-delay:-1.4s}@keyframes cksteam{0%{transform:translateY(10px);opacity:0}40%{opacity:.8}100%{transform:translateY(-24px);opacity:0}}
 .ckflame{animation:ckflame .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes ckflame{to{transform:scale(1.15,.9) rotate(4deg)}}
@@ -1072,8 +1073,9 @@ canvas.pzp.fade{opacity:0;transition:opacity 1.2s ease .4s}
 .ckstage.ck-grill::after{content:'🔥🔥🔥';position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:42px;animation:ckglow .4s infinite alternate}
 .ckcooking .ckp,.ckcooking .ckbtns{pointer-events:none;opacity:.55}
 .ckdone{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(255,248,238,.82);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:24px;animation:ckin .4s ease-out;overflow:hidden}@keyframes ckin{from{opacity:0}to{opacity:1}}
-.ckdonein{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:680px;padding:0 12px}
-.ckdonein .ckplate.big{width:min(430px,56vw);height:auto;max-height:52vh;animation:ckreveal .8s cubic-bezier(.2,1.4,.4,1)}@keyframes ckreveal{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.ckdonein{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;max-width:680px;padding:8px 12px;height:100%;box-sizing:border-box}.ckdonein>*{flex:none}
+.ckdonein .ckplate.big{flex:1 1 0;min-height:90px;width:min(430px,56vw);height:auto;max-height:52vh;animation:ckreveal .8s cubic-bezier(.2,1.4,.4,1)}@keyframes ckreveal{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (max-height:720px){.ckdonein h2{font-size:1.6rem!important}.ckstars span{font-size:34px!important}}
 .ckdonein h2{margin:0;font:800 2rem "Grandstander","Baloo 2",sans-serif}.ckdonein p{margin:0;font-weight:700;font-size:1.1rem}
 .ckstars span{font-size:44px;opacity:.18;display:inline-block}.ckstars span.on{opacity:1;animation:ckstar .5s cubic-bezier(.3,1.8,.5,1) both}@keyframes ckstar{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
 .ckburst{position:absolute;top:-6%;left:50%;width:560px;height:560px;margin-left:-280px;background:repeating-conic-gradient(from 0deg,rgba(255,201,60,.28) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:ckrot 14s linear infinite;z-index:-1;-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}@keyframes ckrot{to{transform:rotate(360deg)}}
@@ -5420,7 +5422,7 @@ const BK_T={
    ask:d=>`Cela remplace tout le contenu de cette tablette par la sauvegarde du ${d}. Vous êtes sûr ?`,yes:'Oui, restaurer',has:'Contenu :',now:'Actuellement sur cette tablette :',ver:'Version de l’app',sum:x=>`${x.min} min de jeu · ${bkPl(x.days,'jour','jours')} de jeu · ${bkPl(x.sess,'session','sessions')} · ${bkPl(x.ans,'réponse','réponses')} · ${bkPl(x.scr,'jour','jours')} de temps d’écran · ${x.trk} nombres/lettres suivis · ${bkPl(x.gal,'dessin','dessins')}`,vOk:x=>`✅ Sauvegarde restaurée et vérifiée : ${x}.`,vBad:(e,g)=>`⚠️ La sauvegarde n’a pas été restaurée entièrement. Le fichier contenait : ${e}. Il y a maintenant : ${g}. Réessayez avec l’app ouverte une seule fois.`,file:f=>`Fichier : ${f}`,no:'Annuler',done:'✅ Sauvegarde restaurée. Rechargement…',last:d=>`Dernière sauvegarde : ${d}`,never:'Aucune sauvegarde enregistrée pour l’instant.',busy:'Un instant…'}};
 const bkPl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const BK_SKIP=new Set(['peques-guest','peques-guestlv','peques-gen','peques-bkcheck','peques-bkres','peques-sync','peques-devid','peques-sync-final']);
-const APP_VER=168; // se sube junto con la caché de sw.js
+const APP_VER=169; // se sube junto con la caché de sw.js
 const bkKeys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('peques-')&&!BK_SKIP.has(k))o.push(k)}return o};
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const dataToBlob=async d=>(await fetch(d)).blob();
@@ -7925,9 +7927,9 @@ function ckPlay(){const T=CK_T[lang],t=L(),g=ckG,run=++ckRun,alive=()=>run===ckR
     <button class="btn alt icon" id="hear" aria-label="${t.hear}">🔊</button><button class="btn alt" id="ckBk">📒</button><button class="btn alt" id="ckNew">🆕</button></div>
    <div class="ckmain"><div class="ckcard${flipLv?' canflip':''}" id="ckCard"><div class="ckcf"><h3>${esc(albCap(dn))}</h3><div class="ckrec">${g.recipe.map(([k,n])=>`<div class="ckr" data-k="${k}">${ckImg2(k)}<b>×${n}</b>${g.lv<3?`<span class="ckdots">${Array.from({length:n},(_,i)=>`<i></i>`).join('')}</span>`:''}</div>`).join('')}</div></div>
       <div class="ckcb"><span>🧑‍🍳</span><p>${esc(T.back)}</p></div></div>
-     <div class="ckstage" id="ckStage">${ckPlateSVG(g,false)}</div>
+     <div class="ckstagew"><div class="ckstage" id="ckStage">${ckPlateSVG(g,false)}</div><p class="msg ckmsg" aria-live="polite"></p></div>
      <div class="ckside"><div class="ckpantry" id="ckPan" style="--pc:${g.pantry.length>9?4:3}">${g.pantry.map(k=>`<button class="ckp" data-k="${k}" aria-label="${esc([CK_ING[k][2],CK_ING[k][5],CK_ING[k][7]][ckLi()])}">${ckImg2(k)}</button>`).join('')}</div>
-      <div class="ckbtns">${flipLv?`<button class="btn alt" id="ckPeek">${esc(T.peek)}</button>`:''}${g.lv===3?`<button class="btn" id="ckReady">${esc(T.ready)}</button>`:''}</div><p class="msg ckmsg" aria-live="polite"></p></div></div>`;
+      <div class="ckbtns">${flipLv?`<button class="btn alt" id="ckPeek">${esc(T.peek)}</button>`:''}${g.lv===3?`<button class="btn" id="ckReady">${esc(T.ready)}</button>`:''}</div></div></div>`;
   const card=document.getElementById('ckCard'),stg=document.getElementById('ckStage'),msg=stage.querySelector('.ckmsg');
   const redraw=()=>{stg.innerHTML=ckPlateSVG(g,false);bindItems();upd()};
   const upd=()=>{if(g.lv<3)g.recipe.forEach(([k,n])=>{const c=ckCount(g,k),row=card.querySelector(`.ckr[data-k="${k}"]`);row.querySelectorAll('.ckdots i').forEach((d,i)=>d.classList.toggle('on',i<c));row.classList.toggle('ok',c>=n)})};
