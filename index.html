@@ -1038,7 +1038,9 @@ canvas.pzp.pzanim{transition:transform .4s ease}canvas.pzp.snap{animation:pzsnap
 canvas.pzp.pzhint{animation:pzglow 1s ease-in-out infinite}@keyframes pzglow{50%{filter:drop-shadow(0 0 10px #FFC400) drop-shadow(0 0 4px #FFC400)}}
 canvas.pzp.fade{opacity:0;transition:opacity 1.2s ease .4s}
 @media (max-height:700px){.pzsetup{gap:3px}.pzsetup h2{margin:0;font-size:1.35rem}.pzsetup .znwho{margin:2px 0 0}.pzsetup .mode{padding-top:5px;padding-bottom:5px}.pzsetup .znplay{margin-top:2px}}
-.pzref{position:absolute;z-index:0;border-radius:10px;border:4px solid #fff;box-shadow:0 4px 12px rgba(80,50,20,.25);object-fit:fill;cursor:zoom-in;box-sizing:border-box}
+.pzref{position:absolute;z-index:0;border-radius:10px;border:4px solid #fff;box-shadow:0 4px 12px rgba(80,50,20,.25);cursor:zoom-in;box-sizing:border-box;overflow:hidden;background:#fff}.pzref img{width:100%;height:100%;display:block;pointer-events:none}.pzref.open{opacity:.25}
+.pzzoom{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none}
+.pzzoomb{background:rgba(20,20,40,0)!important;transition:background .35s}.pzzoomb.on{background:rgba(20,20,40,.55)!important}.pzzoomb img{position:fixed;max-width:none!important;max-height:none!important;border-radius:16px;border:6px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;box-sizing:border-box}
 .pzchoose{display:inline-flex;align-items:center;gap:6px}.pzchth{width:42px;height:39px;border-radius:6px;vertical-align:middle}
 .pzgal{position:fixed;inset:0;z-index:60;background:rgba(20,20,40,.55);display:grid;place-items:center}.pzgalin{background:#fff;border-radius:20px;width:min(94vw,1100px);height:min(90vh,820px);display:flex;flex-direction:column;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .pzgalh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;font-size:1.15rem}.pzgalg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start;padding:4px}
@@ -5562,7 +5564,7 @@ const BK_T={
    ask:d=>`Cela remplace tout le contenu de cette tablette par la sauvegarde du ${d}. Vous êtes sûr ?`,yes:'Oui, restaurer',has:'Contenu :',now:'Actuellement sur cette tablette :',ver:'Version de l’app',sum:x=>`${x.min} min de jeu · ${bkPl(x.days,'jour','jours')} de jeu · ${bkPl(x.sess,'session','sessions')} · ${bkPl(x.ans,'réponse','réponses')} · ${bkPl(x.scr,'jour','jours')} de temps d’écran · ${x.trk} nombres/lettres suivis · ${bkPl(x.gal,'dessin','dessins')}`,vOk:x=>`✅ Sauvegarde restaurée et vérifiée : ${x}.`,vBad:(e,g)=>`⚠️ La sauvegarde n’a pas été restaurée entièrement. Le fichier contenait : ${e}. Il y a maintenant : ${g}. Réessayez avec l’app ouverte une seule fois.`,file:f=>`Fichier : ${f}`,no:'Annuler',done:'✅ Sauvegarde restaurée. Rechargement…',last:d=>`Dernière sauvegarde : ${d}`,never:'Aucune sauvegarde enregistrée pour l’instant.',busy:'Un instant…'}};
 const bkPl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const BK_SKIP=new Set(['peques-guest','peques-guestlv','peques-gen','peques-bkcheck','peques-bkres','peques-sync','peques-devid','peques-sync-final']);
-const APP_VER=174; // se sube junto con la caché de sw.js
+const APP_VER=175; // se sube junto con la caché de sw.js
 const bkKeys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('peques-')&&!BK_SKIP.has(k))o.push(k)}return o};
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const dataToBlob=async d=>(await fetch(d)).blob();
@@ -8025,25 +8027,25 @@ function pzPlay(){const T=PZ_T[lang],t=L(),g=pzG,run=++pzRun,alive=()=>run===pzR
   const put=p=>{p.el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${(p.rot||0)*90}deg)`};
   const target=p=>[L0.bx+p.c*L0.cw-L0.m,L0.by+p.r*L0.ch-L0.m];
   // las piezas sueltas se reparten por la bandeja (a un lado en horizontal, debajo en vertical)
-  const spread=(list,anim)=>{const tr=L0.tray,{cw,ch,m}=L0,cols=Math.max(1,Math.floor(tr.w/cw)),rows=Math.max(1,Math.floor(tr.h/ch)),sx=tr.w/cols,sy=tr.h/rows,rf=L0.ref;
+  const spread=(list,anim)=>{const tr=L0.tray,{cw,ch,m}=L0,cols=Math.max(1,Math.floor(tr.w/(cw*.94))),rows=Math.max(1,Math.floor(tr.h/(ch*.94))),sx=tr.w/cols,sy=tr.h/rows,rf=L0.ref;
     let free=[...Array(cols*rows).keys()].filter(c=>{if(!rf)return true;const x0=tr.x+(c%cols)*sx,y0=tr.y+Math.floor(c/cols)*sy;return x0+sx*.75<rf.x||x0>rf.x+rf.w-sx*.25||y0+sy*.75<rf.y||y0>rf.y+rf.h-sy*.25});if(!free.length)free=[...Array(cols*rows).keys()];
     const cells=free.length,order=anim?free:shuffle(free);
     list.forEach((p,k)=>{const cell=order[k%cells],lay=Math.floor(k/cells),cx=cell%cols,cy=Math.floor(cell/cols),j=anim?0:.18;
       p.x=tr.x+cx*sx+(sx-cw)/2-m+(Math.random()-.5)*cw*j+lay*cw*.22;p.y=tr.y+cy*sy+(sy-ch)/2-m+(Math.random()-.5)*ch*j+lay*ch*.22;
-      p.x=Math.max(-m*.4,Math.min(L0.tw-p.w+m*.4,p.x));p.y=Math.max(-m*.4,Math.min(L0.th-p.h+m*.4,p.y));g.pos[p.i]=[(p.x-tr.x)/Math.max(1,tr.w),(p.y-tr.y)/Math.max(1,tr.h)];
+      p.x=Math.max(0,Math.min(L0.tw-p.w,p.x));p.y=Math.max(0,Math.min(L0.th-p.h,p.y));g.pos[p.i]=[(p.x-tr.x)/Math.max(1,tr.w),(p.y-tr.y)/Math.max(1,tr.h)];
       if(anim){p.el.classList.add('pzanim');setTimeout(()=>p.el.classList.remove('pzanim'),450)}p.el.style.zIndex=++zTop;put(p)})};
-  const build=async()=>{const tw=tbl.clientWidth,th=tbl.clientHeight;if(!tw||!th)return;const land=tw/th>1.15,ar=560/520,side=g.guide==='side',fa=side?1.55:1.3;let W,H;
+  const build=async()=>{const tw=tbl.clientWidth,th=tbl.clientHeight;if(!tw||!th)return;const land=tw/th>1.15,ar=560/520,side=g.guide==='side',fa=(g.n<=16?1:g.n<=36?1.15:1.3)+(side?.22:0);let W,H;
     if(land){const a=fa/ar;W=(-th+Math.sqrt(th*th+4*a*th*(tw-18)))/(2*a);W=Math.min(W,(th-12)*ar);H=W/ar}
     else{const a=fa*ar;H=(-tw+Math.sqrt(tw*tw+4*a*tw*(th-18)))/(2*a);H=Math.min(H,(tw-12)/ar);W=H*ar}
     W=Math.floor(W);H=Math.floor(H);const cw=W/K,ch=H/K,Tn=Math.min(cw,ch),m=Tn*.3,pw=Math.max(cw,ch)+2*m,bx=land?6:Math.round((tw-W)/2),by=land?Math.round((th-H)/2):6;
     const tray=land?{x:bx+W+12,y:4,w:tw-(bx+W+12)-4,h:th-8}:{x:4,y:by+H+12,w:tw-8,h:th-(by+H+12)-4};// guía al lado: en una esquina de la bandeja; las piezas se reparten por el resto (sin taparla)
-    let ref=null;if(side){if(land){const rw=Math.min(tray.w*.5,W*.42),rh=rw/ar;ref={x:tray.x,y:tray.y,w:rw,h:rh}}
+    let ref=null;if(side){if(land){const rw=Math.min(tray.w*.4,W*.36),rh=rw/ar;ref={x:tray.x,y:tray.y,w:rw,h:rh}}
       else{const rh=Math.min(tray.h*.8,H*.4),rw=rh*ar;ref={x:tray.x,y:tray.y,w:rw,h:rh}}}
     tray.w=Math.max(tray.w,cw);tray.h=Math.max(tray.h,ch);
     const dpr=Math.min(window.devicePixelRatio||1,2),ras=await pzRaster(g.sc,W,H,dpr);if(!alive())return;L0={tw,th,W,H,cw,ch,Tn,m,pw,bx,by,tray,ras,ref};
     board.style.cssText=`left:${bx}px;top:${by}px;width:${W}px;height:${H}px`;board.classList.toggle('ghost',!!g.ghost);
     if(ras){const u=ras.toDataURL('image/jpeg',.85);board.style.setProperty('--pzimg',`url(${u})`);g.img=u}
-    tbl.querySelectorAll('.pzref').forEach(x=>x.remove());if(ref&&g.img){const im=document.createElement('img');im.className='pzref';im.src=g.img;im.alt='';im.style.cssText=`left:${ref.x}px;top:${ref.y}px;width:${ref.w}px;height:${ref.h}px`;im.onclick=()=>{const b=document.getElementById('pzLook');b&&b.click()};tbl.appendChild(im)}
+    tbl.querySelectorAll('.pzref').forEach(x=>x.remove());if(ref&&g.img){const im=document.createElement('div');im.className='pzref';im.setAttribute('role','button');im.setAttribute('aria-label',T.look);im.innerHTML=`<img src="${g.img}" alt=""><span class="pzzoom">🔍</span>`;im.style.cssText=`left:${ref.x}px;top:${ref.y}px;width:${ref.w}px;height:${ref.h}px`;im.onclick=()=>pzZoom(im);tbl.appendChild(im)}
     hov.setAttribute('viewBox',`0 0 ${W} ${H}`);
     tbl.querySelectorAll('canvas.pzp').forEach(x=>x.remove());pieces=[];
     for(let r=0;r<K;r++)for(let c=0;c<K;c++){const i=r*K+c,s=[r?g.hE[r][c]:0,c<K-1?-g.vE[r][c+1]:0,r<K-1?-g.hE[r+1][c]:0,c?g.vE[r][c]:0],d=pzPath(cw,ch,m,Tn,s),p2=new Path2D(d);
@@ -8089,11 +8091,17 @@ function pzPlay(){const T=PZ_T[lang],t=L(),g=pzG,run=++pzRun,alive=()=>run===pzR
   document.getElementById('pzSort').onclick=()=>{if(g.done||!L0)return;const left=pieces.filter(p=>!p.placed),edge=p=>p.r===0||p.c===0||p.r===K-1||p.c===K-1;
     spread([...left.filter(edge),...left.filter(p=>!edge(p))],true)};
   // 👀: el dibujo entero, como la tapa de la caja
-  document.getElementById('pzLook').onclick=()=>{if(!g.img)return;const o=document.createElement('div');o.className='pzbig';o.innerHTML=`<img src="${g.img}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),6000)};
+  document.getElementById('pzLook').onclick=()=>{if(!g.img)return;const rf=tbl.querySelector('.pzref');if(rf){pzZoom(rf);return}const o=document.createElement('div');o.className='pzbig';o.innerHTML=`<img src="${g.img}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),6000)};
   try{if(pzRO)pzRO.disconnect();let lw=0,lh=0;pzRO=new ResizeObserver(()=>{const w=tbl.clientWidth,h=tbl.clientHeight;if(!alive()){pzRO.disconnect();return}
     if(Math.abs(w-lw)>8||Math.abs(h-lh)>8){lw=w;lh=h;build()}});pzRO.observe(tbl)}catch(e){requestAnimationFrame(build)}
   window.__pz={g,pieces:()=>pieces,L:()=>L0,target,drop:(i,x,y)=>{const p=pieces[i];drag={p,id:-1,dx:0,dy:0,x0:0,y0:0,moved:true};p.x=x;p.y=y;drop()},tap:i=>{const p=pieces[i];drag={p,id:-1,moved:false};drop()}};
   if(g.fresh){g.fresh=false;say(T.go)}else if(g.resumed){g.resumed=false;say(T.resume)}}
+function pzZoom(rf){if(document.querySelector('.pzbig'))return;const img=rf.querySelector('img'),a=rf.getBoundingClientRect(),ar=560/520,vw=innerWidth,vh=innerHeight;let w=Math.min(vw*.9,vh*.82*ar),h=w/ar;
+  const o=document.createElement('div');o.className='pzbig pzzoomb';const im=document.createElement('img');im.src=img.src;im.alt='';o.appendChild(im);document.body.appendChild(o);
+  const to={left:(vw-w)/2,top:(vh-h)/2,width:w,height:h},from={left:a.left,top:a.top,width:a.width,height:a.height};const set=r=>Object.assign(im.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  set(from);rf.classList.add('open');requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add('on');set(to)}));try{playNote(9,.12)}catch(e){}
+  let shut=false;const close=()=>{if(shut)return;shut=true;clearTimeout(tm);const b=rf.isConnected?rf.getBoundingClientRect():a;o.classList.remove('on');set({left:b.left,top:b.top,width:b.width,height:b.height});setTimeout(()=>{o.remove();rf.classList.remove('open')},380)};
+  const tm=setTimeout(close,6000);o.onclick=close}
 function puzzleSection(){const T=PZ_T[lang],r=P.puzzle||{},st=r.st||{};const avg=r.tn?Math.round((r.t||0)/r.tn/1000):0,avgS=avg>=60?`${Math.floor(avg/60)} ${T.min} ${avg%60} ${T.s}`:`${avg} ${T.s}`;
   return `<h3>${T.sec}${hint('puzzle')}</h3><p class="pnote">${T.note}</p><p>${[1,2,3].map(b=>stChip(T.bk[b-1],st[b])).join(' ')}</p>
    <p><span class="chip">🧩 ${T.done2(r.g|0)}</span>${r.mx?` <span class="chip">${T.big(r.mx)}</span>`:''}${r.tn?` <span class="chip">${T.avg(avgS)}</span>`:''}${r.h?` <span class="chip">${T.hints(r.h)}</span>`:''}</p>`}
